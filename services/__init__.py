@@ -3,7 +3,7 @@ from typing import Any, Dict, List
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-from catalog import CatalogService  # imported via PYTHONPATH that includes product-catalog-kit
+from catalog import CatalogService  # catalog now vendored under langchainAgent/catalog
 
 
 _model = None
