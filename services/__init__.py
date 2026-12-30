@@ -23,8 +23,17 @@ def _ensure_model():
 
 def _ensure_index():
     """Build the in-memory embedding index from CatalogService.all_products().
-    Must be called once at startup before search_products runs."""
+    Idempotent: builds only once; subsequent calls are cheap no-ops.
+    Call once at startup so the SentenceTransformer model loads before any
+    user interaction."""
     global _name_vecs, _desc_vecs, _product_map
+
+    if _name_vecs is not None and _desc_vecs is not None:
+        return {
+            "n_products": len(_product_map),
+            "name_vecs_shape": _name_vecs.shape,
+            "desc_vecs_shape": _desc_vecs.shape,
+        }
 
     rows = CatalogService().all_products()
     _product_map = {i: r for i, r in enumerate(rows)}

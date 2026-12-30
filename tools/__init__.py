@@ -467,16 +467,34 @@ def get_shortlist(
 ) -> Dict[str, Any]:
     """Return the current shortlist with merged quantities.
 
-    Reads the shortlist from injected state. Since the reducer already merges
-    quantities for duplicate product ids, the returned list reflects the
-    current merged state.
+    Each item is enriched with code, price, currency, uom and description
+    from the catalog so callers (and the model) can display full details.
     """
     shortlist: List[Dict[str, Any]] = []
     if isinstance(state, dict):
         shortlist = state.get("shortlist") or []
 
+    svc = CatalogService()
+    items = []
+    for item in shortlist:
+        try:
+            product = svc.get_product(item["id"])
+            items.append({
+                "id": item["id"],
+                "code": product.get("code"),
+                "name": product.get("name") or item.get("name"),
+                "category": product.get("category"),
+                "price": product.get("price"),
+                "currency": product.get("currency", ""),
+                "description": product.get("description", ""),
+                "quantity": item.get("quantity", 0),
+                "uom": product.get("uom", "PCS"),
+            })
+        except ProductNotFound:
+            items.append(item)
+
     return {
         "status": "success",
-        "items": shortlist,
-        "total_items": len(shortlist),
+        "items": items,
+        "total_items": len(items),
     }

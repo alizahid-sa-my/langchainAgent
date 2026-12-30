@@ -1,3 +1,8 @@
+
+
+
+
+
 # Writeup: CatalogService findings
 
 Findings from verification. Calls exercised in `verify_catalog.py`.

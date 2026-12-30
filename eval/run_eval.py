@@ -14,9 +14,13 @@ from pathlib import Path
 import argparse
 import json
 import sys
+import warnings
 
 # Ensure langchainAgent package is on path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from langchain_core._api.deprecation import LangChainPendingDeprecationWarning  # noqa: E402
+warnings.filterwarnings("ignore", category=LangChainPendingDeprecationWarning)
 
 from langgraph.types import Command  # noqa: E402
 
@@ -151,7 +155,7 @@ def run_one_direct(query: str, expected_id: str, threshold: float, top_k: int) -
         }
 
 
-def run_one_agent(query: str, expected_id: str, agent=None) -> dict:
+def run_one_agent(query: str, expected_id: str, agent=None, loop=None) -> dict:
     """Execute a single query through the full LangGraph agent.
 
     The agent routes to search_products first, then may call
@@ -174,11 +178,14 @@ def run_one_agent(query: str, expected_id: str, agent=None) -> dict:
                 "reason": f"failed to build agent: {exc}",
             }
 
-    # Run the agent (ainvoke is async)
-    import asyncio
+    # Run the agent (ainvoke is async). Use the provided persistent event
+    # loop instead of asyncio.run() to avoid "Event loop is closed" on
+    # Windows when invoking the agent repeatedly in a loop.
     from langchain_core.messages import HumanMessage
     try:
-        result = asyncio.run(agent.ainvoke({"messages": [HumanMessage(content=query)]}))
+        result = loop.run_until_complete(
+            agent.ainvoke({"messages": [HumanMessage(content=query)]})
+        )
     except Exception as exc:
         return {
             "query": query,
@@ -347,13 +354,22 @@ def main(argv=None):
         agent = None
     print("=" * 70)
 
+    # Persistent event loop for agent invocations; avoids "Event loop is
+    # closed" on Windows when asyncio.run() is called repeatedly.
+    import asyncio
+    if args.use_agent:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+    else:
+        loop = None
+
     results = []
     for i, entry in enumerate(queries, 1):
         q = entry["query"]
         expected = entry["expected_id"]
 
         if args.use_agent:
-            details = run_one_agent(q, expected, agent)
+            details = run_one_agent(q, expected, agent, loop)
         else:
             details = run_one_direct(q, expected, args.threshold, args.top_k)
         results.append(details)

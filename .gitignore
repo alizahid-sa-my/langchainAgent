@@ -3,3 +3,5 @@ __pycache__/*
 eval_results.json
 eval_run.log
 eval_out.txt
+.env
+eval_test.txt
