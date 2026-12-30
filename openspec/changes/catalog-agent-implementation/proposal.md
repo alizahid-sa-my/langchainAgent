@@ -7,9 +7,9 @@ The base backend exists — pinned dependencies, `AgentState` with the `add_shor
 ## What Changes
 
 - Build one LangChain agent using `create_agent` from `langchain.agents` with a system prompt governing tool selection and response behaviour.
-- Implement `search_products` as hybrid search: semantic ranking from the in-memory embedding index merged with the keyword ranking from `CatalogService.search()`; default confidence threshold 0.7.
+- Implement `search_products` as hybrid search: semantic ranking from the in-memory embedding index merged with the keyword ranking from `CatalogService.search()`; default confidence threshold 0.7; search results include compact product summaries (description truncated to 200 chars, no price/stock displayed at search stage).
 - Implement the tool-return flow: high-confidence match → return `get_product_details` information to the user; multiple ambiguous matches below threshold → return choices and ask the user to select (the tool's direct return, not model output); once selected, return the chosen product's details; no results → friendly message with alternatives.
-- Implement `get_product_details`, `add_to_shortlist`, and `get_shortlist` tool behaviour; state with a custom reducer is already present.
+- Implement `get_product_details`, `add_to_shortlist`, and `get_shortlist` tool behaviour; `add_to_shortlist` also supports a `clear` option that resets the shortlist via a replace signal; state with a custom reducer is already present.
 - Add at least one middleware wrapping the model call, and at least one genuinely async tool.
 - Add a terminal chat entry point (no frontend).
 - Configure the model through OpenRouter (placeholder config for now; key provided later).

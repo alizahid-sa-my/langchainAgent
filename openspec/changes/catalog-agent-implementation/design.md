@@ -34,6 +34,12 @@ Each candidate product gets a combined score:
 - bonus +1.0 when both strategies return the same product (overlap bonus)
 The confidence threshold is 0.7; one high-confidence result → auto-select and return its details via get_product_details; several below → top results with status "needs_clarification"; none → friendly message with alternatives.
 
+### 3b. Search result shape and description truncation
+Search results (`auto_select` product and `needs_clarification` candidates) are compact summaries:
+- `price` and `stock` are omitted (they can be looked up via `get_product_details` when needed for shortlisting).
+- `description` is truncated to 200 chars (with a trailing "..." if cut).
+`get_product_details` returns the full product record with the description truncated to the same 200-char bound.
+
 ### 4. Product-extraction step — deferred
 The product-extraction step for handling general user statements is deferred. Raw statements are passed directly to `search_products`; the hybrid scoring (semantic + keyword) filters signal from noise against the 63-product catalog. An extraction node can be added later if noise proves to be a real problem.
 
@@ -44,11 +50,11 @@ Four tools read the live `AgentState` through `Annotated[..., InjectedState]` so
 
 - **`get_product_details(product_id)`** — async tool; reads no state fields; fetches from `CatalogService` by id; returns a `Dict` with product data or an error message; result does not modify state.
 
-- **`add_to_shortlist(product_id, quantity)`** — reads `shortlist` from state via `InjectedState`. It validates that the `product_id` exists in the catalog, that `quantity > 0`, and that the requested quantity does not exceed available stock (`stock - current shortlisted qty`). If over stock, returns a `Command(update={"shortlist": new_items})` where LangGraph runs the update through the field's reducer (`add_shortlist_items`); otherwise appends/merges the item. The reducer merges quantities by id.
+- **`add_to_shortlist(product_id, quantity, clear=False)`** — reads `shortlist` from state via `InjectedState`. It validates that the `product_id` exists in the catalog, that `quantity > 0`, and that the requested quantity does not exceed available stock (`stock - current shortlisted qty`). If over stock, returns a `Command(update={"shortlist": new_items})` where LangGraph runs the update through the field's reducer (`add_shortlist_items`); otherwise appends/merges the item. The reducer merges quantities by id. When `clear=True`, the tool returns `Command(update={"shortlist": {"__replace__": True}})`, which clears the shortlist and optionally applies replacement `items`.
 
 - **`get_shortlist()`** — reads `shortlist` from state via `InjectedState` and returns a `Dict` with the current items. Since the reducer already merged quantities on previous `add_to_shortlist` calls, the returned list reflects the merged state without the tool needing to re-merge.
 
-The reducer (`add_shortlist_items`) is the **single source of truth for quantity merging** — tools never mutate state directly; they propose updates via `Command`, and the reducer decides how to combine them.
+The reducer (`add_shortlist_items`) is the **single source of truth for quantity merging** — tools never mutate state directly; they propose updates via `Command`, and the reducer decides how to combine them. The reducer also understands a `__replace__: True` signal that clears the shortlist (optionally then applying replacement `items`).
 
 ### 6. Clarification flow returns tool output
 When `search_products` returns `needs_clarification`, the choices are presented in the terminal as a **numbered list**; the user types a number to select, and the agent calls `get_product_details` on the chosen id; the result returned is the tool's direct output (the product details dict), not a model summary.

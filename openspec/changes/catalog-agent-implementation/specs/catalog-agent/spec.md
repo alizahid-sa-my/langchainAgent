@@ -92,6 +92,10 @@ Tools SHALL declare state parameters annotated with `InjectedState`, and LangGra
 - **WHEN** `add_to_shortlist` is invoked with a product id and quantity
 - **THEN** the tool reads the current `shortlist` from the injected `AgentState`, validates the id and quantity, and returns a `Command(update={"shortlist": new_items})` that the reducer processes through `add_shortlist_items`
 
+#### Scenario: Tool clears the shortlist via replace signal
+- **WHEN** `add_to_shortlist` is invoked with `clear=True`
+- **THEN** the tool returns a `Command(update={"shortlist": {"__replace__": True}})` and the shortlist is reset to an empty state via the reducer
+
 #### Scenario: Tool returns Dict without state change
 - **WHEN** `get_product_details` or `get_shortlist` is invoked
 - **THEN** the tool returns a `Dict[str, Any]` with the requested data; LangGraph does not modify state
