@@ -93,7 +93,11 @@ def search_products(
     query: str,
     tool_call_id: Annotated[str, InjectedToolCallId],
 ) -> Dict[str, Any]:
-    """Hybrid search: semantic + keyword with bonuses and confidence threshold."""
+    """Search the catalog by name, code or description.
+
+    Use only when the user names or describes a product, never for a list
+    number or quantity.
+    """
     services._ensure_index()
 
     svc = CatalogService()
@@ -327,24 +331,10 @@ def add_to_shortlist(
     state: Annotated[Optional[Dict[str, Any]], InjectedState()] = None,
     tool_call_id: Annotated[str, InjectedToolCallId] = "",
 ) -> Any:
-    """Add a product to the shortlist with stock validation, or clear the shortlist.
+    """Add a quantity of product_id to the shortlist; checks stock.
 
-    Add mode (default): validates
-    - product_id exists in the catalog
-    - quantity is a positive integer
-    - requested quantity does not exceed available catalog stock
-      (stock minus the quantity already shortlisted for this product)
-
-    On success returns a ``Command(update={"shortlist": new_items})`` that
-    LangGraph processes through the ``add_shortlist_items`` reducer (appends
-    the item, merging quantities for the same id).
-
-    Clear mode (``clear=True``): returns a ``Command(update={"shortlist":
-    {"__replace__": True}})``; the reducer clears the shortlist and resets
-    it to empty.
-
-    On error returns a ``Dict[str, Any]`` with an ``error`` key and the
-    shortlist is unchanged (existing quantities are maintained).
+    Call only when the current message gives a quantity. clear=True empties
+    the shortlist.
     """
     svc = CatalogService()
 
@@ -439,11 +429,7 @@ def add_to_shortlist(
 
 
 async def get_product_details(product_id: str) -> Dict[str, Any]:
-    """Get details for a single product by id.
-
-    Returns the full product record on success, or an error dict if not found.
-    Description is truncated to a fixed width.
-    """
+    """Get one product, including price and stock, by product_id (P-0000)."""
     svc = CatalogService()
     try:
         product = svc.get_product(product_id)
@@ -465,11 +451,7 @@ async def get_product_details(product_id: str) -> Dict[str, Any]:
 def get_shortlist(
     state: Annotated[Optional[Dict[str, Any]], InjectedState()] = None,
 ) -> Dict[str, Any]:
-    """Return the current shortlist with merged quantities.
-
-    Each item is enriched with code, price, currency, uom and description
-    from the catalog so callers (and the model) can display full details.
-    """
+    """Show the current shortlist."""
     shortlist: List[Dict[str, Any]] = []
     if isinstance(state, dict):
         shortlist = state.get("shortlist") or []
