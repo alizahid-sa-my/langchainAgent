@@ -390,7 +390,8 @@ def add_to_shortlist(
     # 3. Read current shortlist from injected state (may be None)
     shortlist: List[Dict[str, Any]] = []
     if isinstance(state, dict):
-        shortlist = state.get("shortlist") or []
+        raw = state.get("shortlist") or []
+        shortlist = [item for item in raw if isinstance(item, dict)]
 
     # 4. Quantity of this product already in the shortlist
     current_qty = next(
@@ -463,7 +464,8 @@ def get_shortlist(
     """Show the current shortlist."""
     shortlist: List[Dict[str, Any]] = []
     if isinstance(state, dict):
-        shortlist = state.get("shortlist") or []
+        raw = state.get("shortlist") or []
+        shortlist = [item for item in raw if isinstance(item, dict)]
 
     svc = CatalogService()
     items = []

@@ -3,6 +3,18 @@ from typing import Any, Dict, List, Optional
 REPLACE_KEY = "__replace__"
 
 
+def keep_last_selected(
+    current: Optional[Dict[str, Any]],
+    action: Optional[Dict[str, Any]],
+) -> Optional[Dict[str, Any]]:
+    """Reducer for selected_product: last write wins.
+
+    Allows concurrent auto-select updates from multiple search_products calls
+    without LangGraph raising a "can receive only one value per step" error.
+    """
+    return action if action is not None else current
+
+
 def add_shortlist_items(
     current: Optional[List[Dict[str, Any]]],
     action: Any,
@@ -30,8 +42,12 @@ def add_shortlist_items(
         incoming = list(action or [])
 
     for item in incoming:
+        if not isinstance(item, dict):
+            continue
         item = dict(item)
-        pid = item["id"]
+        pid = item.get("id")
+        if pid is None:
+            continue
         if pid in shortlist:
             shortlist[pid]["quantity"] = (
                 shortlist[pid].get("quantity", 0) + item.get("quantity", 0)
