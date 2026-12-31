@@ -1,0 +1,372 @@
+{
+  "total": 20,
+  "passed": 14,
+  "failed": 6,
+  "results": [
+    {
+      "query": "hex bolt m12 50",
+      "expected_id": "P-0001",
+      "pass": true,
+      "status": "needs_clarification",
+      "selected_id": "P-0001",
+      "candidate_ids": [
+        "P-0001",
+        "P-0002",
+        "P-0003",
+        "P-0009",
+        "P-0004"
+      ],
+      "candidate_confs": [
+        0.7119,
+        0.5953,
+        0.5513,
+        0.5332,
+        0.52
+      ],
+      "reason": "expected P-0001 is top candidate (conf 0.7119 vs runner-up 0.5953)"
+    },
+    {
+      "query": "FST-HB-M12X50",
+      "expected_id": "P-0001",
+      "pass": true,
+      "status": "auto_select",
+      "selected_id": "P-0001",
+      "selected_conf": 1.0,
+      "candidate_ids": [],
+      "reason": "auto-selected P-0001 (confidence 1.0)"
+    },
+    {
+      "query": "18 watt led panel",
+      "expected_id": "P-0032",
+      "pass": true,
+      "status": "needs_clarification",
+      "selected_id": "P-0032",
+      "candidate_ids": [
+        "P-0032",
+        "P-0033",
+        "P-0044",
+        "P-0046",
+        "P-0031"
+      ],
+      "candidate_confs": [
+        0.7685,
+        0.5194,
+        0.2463,
+        0.2276,
+        0.1666
+      ],
+      "reason": "expected P-0032 is top candidate (conf 0.7685 vs runner-up 0.5194)"
+    },
+    {
+      "query": "heavy duty galvanised hex bolt m12",
+      "expected_id": "P-0002",
+      "pass": true,
+      "status": "needs_clarification",
+      "selected_id": "P-0002",
+      "candidate_ids": [
+        "P-0002",
+        "P-0001",
+        "P-0009",
+        "P-0003",
+        "P-0004"
+      ],
+      "candidate_confs": [
+        0.6618,
+        0.4712,
+        0.4585,
+        0.4381,
+        0.4152
+      ],
+      "reason": "expected P-0002 is top candidate (conf 0.6618 vs runner-up 0.4712)"
+    },
+    {
+      "query": "CBL-PVC-25",
+      "expected_id": "P-0011",
+      "pass": true,
+      "status": "auto_select",
+      "selected_id": "P-0011",
+      "selected_conf": 1.0,
+      "candidate_ids": [],
+      "reason": "auto-selected P-0011 (confidence 1.0)"
+    },
+    {
+      "query": "mcb 63 amp c curve",
+      "expected_id": "P-0024",
+      "pass": true,
+      "status": "needs_clarification",
+      "selected_id": "P-0024",
+      "candidate_ids": [
+        "P-0024",
+        "P-0025",
+        "P-0023",
+        "P-0028",
+        "P-0026"
+      ],
+      "candidate_confs": [
+        0.7479,
+        0.5057,
+        0.5005,
+        0.4005,
+        0.3263
+      ],
+      "reason": "expected P-0024 is top candidate (conf 0.7479 vs runner-up 0.5057)"
+    },
+    {
+      "query": "armoured cable 6mm",
+      "expected_id": "P-0022",
+      "pass": false,
+      "status": "needs_clarification",
+      "selected_id": "P-0013",
+      "candidate_ids": [
+        "P-0013",
+        "P-0022",
+        "P-0014",
+        "P-0017",
+        "P-0011"
+      ],
+      "candidate_confs": [
+        0.7076,
+        0.6399,
+        0.3992,
+        0.3886,
+        0.3822
+      ],
+      "reason": "expected P-0022 found at position 2 (not top), conf=0.6399"
+    },
+    {
+      "query": "brass cable gland pg16",
+      "expected_id": "P-0018",
+      "pass": true,
+      "status": "needs_clarification",
+      "selected_id": "P-0018",
+      "candidate_ids": [
+        "P-0018",
+        "P-0017",
+        "P-0013",
+        "P-0015",
+        "P-0010"
+      ],
+      "candidate_confs": [
+        0.7169,
+        0.5794,
+        0.3252,
+        0.3089,
+        0.3047
+      ],
+      "reason": "expected P-0018 is top candidate (conf 0.7169 vs runner-up 0.5794)"
+    },
+    {
+      "query": "TORQMAX",
+      "expected_id": "P-0043",
+      "pass": true,
+      "status": "auto_select",
+      "selected_id": "P-0043",
+      "selected_conf": 1.0,
+      "candidate_ids": [],
+      "reason": "auto-selected P-0043 (confidence 1.0)"
+    },
+    {
+      "query": "wd40",
+      "expected_id": "P-0055",
+      "pass": true,
+      "status": "needs_clarification",
+      "selected_id": "P-0055",
+      "candidate_ids": [
+        "P-0055",
+        "P-0026",
+        "P-0033",
+        "P-0003",
+        "P-0035"
+      ],
+      "candidate_confs": [
+        0.2632,
+        0.1519,
+        0.1437,
+        0.14,
+        0.1371
+      ],
+      "reason": "expected P-0055 is top candidate (conf 0.2632 vs runner-up 0.1519)"
+    },
+    {
+      "query": "elcb",
+      "expected_id": "P-0026",
+      "pass": false,
+      "status": "no_results",
+      "selected_id": null,
+      "candidate_ids": [],
+      "reason": "no results found"
+    },
+    {
+      "query": "hard hat with vents",
+      "expected_id": "P-0049",
+      "pass": true,
+      "status": "needs_clarification",
+      "selected_id": "P-0049",
+      "candidate_ids": [
+        "P-0049",
+        "P-0048",
+        "P-0051",
+        "P-0034",
+        "P-0002"
+      ],
+      "candidate_confs": [
+        0.3765,
+        0.2653,
+        0.2117,
+        0.2021,
+        0.1562
+      ],
+      "reason": "expected P-0049 is top candidate (conf 0.3765 vs runner-up 0.2653)"
+    },
+    {
+      "query": "rust loosener can",
+      "expected_id": "P-0055",
+      "pass": false,
+      "status": "needs_clarification",
+      "selected_id": "P-0061",
+      "candidate_ids": [
+        "P-0061",
+        "P-0043",
+        "P-0003",
+        "P-0001",
+        "P-0039"
+      ],
+      "candidate_confs": [
+        0.3536,
+        0.1966,
+        0.1698,
+        0.1688,
+        0.1658
+      ],
+      "reason": "expected P-0055 NOT among 5 candidates"
+    },
+    {
+      "query": "disposable hand protection",
+      "expected_id": "P-0050",
+      "pass": false,
+      "status": "needs_clarification",
+      "selected_id": "P-0029",
+      "candidate_ids": [
+        "P-0029",
+        "P-0050",
+        "P-0039",
+        "P-0048",
+        "P-0040"
+      ],
+      "candidate_confs": [
+        0.3232,
+        0.224,
+        0.1764,
+        0.1641,
+        0.1494
+      ],
+      "reason": "expected P-0050 found at position 2 (not top), conf=0.224"
+    },
+    {
+      "query": "fluorescent worker jacket",
+      "expected_id": "P-0052",
+      "pass": false,
+      "status": "no_results",
+      "selected_id": null,
+      "candidate_ids": [],
+      "reason": "no results found"
+    },
+    {
+      "query": "spike arrestor for switchboard",
+      "expected_id": "P-0029",
+      "pass": true,
+      "status": "needs_clarification",
+      "selected_id": "P-0029",
+      "candidate_ids": [
+        "P-0029",
+        "P-0031",
+        "P-0030",
+        "P-0025",
+        "P-0024"
+      ],
+      "candidate_confs": [
+        0.3364,
+        0.2471,
+        0.1756,
+        0.1457,
+        0.1427
+      ],
+      "reason": "expected P-0029 is top candidate (conf 0.3364 vs runner-up 0.2471)"
+    },
+    {
+      "query": "dynabolt",
+      "expected_id": "P-0007",
+      "pass": false,
+      "status": "no_results",
+      "selected_id": null,
+      "candidate_ids": [],
+      "reason": "no results found"
+    },
+    {
+      "query": "tape measure 5m",
+      "expected_id": "P-0041",
+      "pass": true,
+      "status": "needs_clarification",
+      "selected_id": "P-0041",
+      "candidate_ids": [
+        "P-0041",
+        "P-0057",
+        "P-0060",
+        "P-0058",
+        "P-0059"
+      ],
+      "candidate_confs": [
+        0.7193,
+        0.2891,
+        0.2094,
+        0.195,
+        0.1921
+      ],
+      "reason": "expected P-0041 is top candidate (conf 0.7193 vs runner-up 0.2891)"
+    },
+    {
+      "query": "8 way distribution board",
+      "expected_id": "P-0028",
+      "pass": true,
+      "status": "needs_clarification",
+      "selected_id": "P-0028",
+      "candidate_ids": [
+        "P-0028",
+        "P-0029",
+        "P-0038",
+        "P-0030",
+        "P-0032"
+      ],
+      "candidate_confs": [
+        0.7044,
+        0.2571,
+        0.2218,
+        0.1055,
+        0.1005
+      ],
+      "reason": "expected P-0028 is top candidate (conf 0.7044 vs runner-up 0.2571)"
+    },
+    {
+      "query": "steel toe boots size 7",
+      "expected_id": "P-0053",
+      "pass": true,
+      "status": "needs_clarification",
+      "selected_id": "P-0053",
+      "candidate_ids": [
+        "P-0053",
+        "P-0022",
+        "P-0061",
+        "P-0038",
+        "P-0007"
+      ],
+      "candidate_confs": [
+        0.6961,
+        0.2068,
+        0.2,
+        0.1683,
+        0.1595
+      ],
+      "reason": "expected P-0053 is top candidate (conf 0.6961 vs runner-up 0.2068)"
+    }
+  ]
+}

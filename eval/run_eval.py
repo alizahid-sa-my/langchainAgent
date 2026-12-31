@@ -85,17 +85,19 @@ def run_one_direct(query: str, expected_id: str, threshold: float, top_k: int) -
         selected = result.update.get("selected_product", {})
         status = "auto_select"
         selected_id = selected.get("id", "")
+        selected_conf = selected.get("confidence", None)
         return {
             "query": query,
             "expected_id": expected_id,
             "pass": selected_id == expected_id,
             "status": status,
             "selected_id": selected_id,
+            "selected_conf": selected_conf,
             "candidate_ids": [],
             "reason": (
                 f"auto-selected {selected_id} instead of {expected_id}"
                 if selected_id != expected_id
-                else ""
+                else f"auto-selected {selected_id} (confidence {selected_conf})"
             ),
         }
 
@@ -104,34 +106,70 @@ def run_one_direct(query: str, expected_id: str, threshold: float, top_k: int) -
     if status == "auto_select":
         product = result.get("product", {})
         selected_id = product.get("id", "")
+        selected_conf = product.get("confidence", result.get("confidence", None))
         return {
             "query": query,
             "expected_id": expected_id,
             "pass": selected_id == expected_id,
             "status": status,
             "selected_id": selected_id,
+            "selected_conf": selected_conf,
             "candidate_ids": [],
             "reason": (
                 f"auto-selected {selected_id} instead of {expected_id}"
                 if selected_id != expected_id
-                else ""
+                else f"auto-selected {selected_id} (confidence {selected_conf})"
             ),
         }
     elif status == "needs_clarification":
         candidates = result.get("candidates", [])
         candidate_ids = [c.get("id", "") for c in candidates]
+        candidate_confs = [c.get("confidence", None) for c in candidates]
+
+        # Pass only if expected is top candidate and not tied with runner-up
+        passed = False
+        reason = ""
+        if candidate_ids and candidate_ids[0] == expected_id:
+            if len(candidates) == 1:
+                passed = True
+                reason = f"expected {expected_id} is sole candidate"
+            elif candidate_confs[0] is not None and candidate_confs[1] is not None:
+                if candidate_confs[0] != candidate_confs[1]:
+                    passed = True
+                    reason = (
+                        f"expected {expected_id} is top candidate "
+                        f"(conf {candidate_confs[0]} vs runner-up {candidate_confs[1]})"
+                    )
+                else:
+                    passed = False
+                    reason = (
+                        f"expected {expected_id} is top candidate but tied with runner-up "
+                        f"(both conf {candidate_confs[0]})"
+                    )
+            else:
+                passed = False
+                reason = (
+                    f"expected {expected_id} is top candidate but confidence unavailable for tie-break"
+                )
+        else:
+            pos = candidate_ids.index(expected_id) if expected_id in candidate_ids else -1
+            if pos >= 0:
+                reason = (
+                    f"expected {expected_id} found at position {pos + 1} "
+                    f"(not top), conf={candidate_confs[pos] if candidate_confs[pos] is not None else 'n/a'}"
+                )
+            else:
+                reason = f"expected {expected_id} NOT among {len(candidates)} candidates"
+
         return {
             "query": query,
             "expected_id": expected_id,
-            "pass": expected_id in candidate_ids,
+            "pass": passed,
             "status": status,
             "selected_id": candidate_ids[0] if candidate_ids else None,
             "candidate_ids": candidate_ids,
-            "reason": (
-                f"expected {expected_id} found among {len(candidates)} candidates"
-                if expected_id in candidate_ids
-                else f"expected {expected_id} NOT among {len(candidates)} candidates"
-            ),
+            "candidate_confs": candidate_confs,
+            "reason": reason,
         }
     elif status == "no_results":
         return {
@@ -216,6 +254,7 @@ def run_one_agent(query: str, expected_id: str, agent=None, loop=None) -> dict:
         if status == "auto_select":
             product = search_result.get("product", {})
             selected_id = product.get("id", "")
+            selected_conf = product.get("confidence", None)
             # Also check get_product_details output if present
             if product_result and isinstance(product_result, dict) and product_result.get("status") == "success":
                 selected_id = product_result.get("product", {}).get("id", selected_id)
@@ -225,32 +264,69 @@ def run_one_agent(query: str, expected_id: str, agent=None, loop=None) -> dict:
                 "pass": selected_id == expected_id,
                 "status": status,
                 "selected_id": selected_id,
+                "selected_conf": selected_conf,
                 "candidate_ids": [],
                 "reason": (
                     f"agent auto-selected {selected_id} instead of {expected_id}"
                     if selected_id != expected_id
-                    else f"agent auto-selected {selected_id}"
+                    else f"agent auto-selected {selected_id} (confidence {selected_conf})"
                 ),
             }
         elif status == "needs_clarification":
             candidates = search_result.get("candidates", [])
             candidate_ids = [c.get("id", "") for c in candidates]
+            candidate_confs = [c.get("confidence", None) for c in candidates]
             # Check get_product_details too for the expected product
             if product_result and isinstance(product_result, dict) and product_result.get("status") == "success":
                 pid = product_result.get("product", {}).get("id", "")
                 if pid == expected_id:
                     candidate_ids.insert(0, expected_id)  # ensure it's marked as found
+                    candidate_confs.insert(0, None)  # no conf from product details
+
+            # Pass only if expected is top candidate and not tied with runner-up
+            passed = False
+            reason = ""
+            if candidate_ids and candidate_ids[0] == expected_id:
+                if len(candidates) == 1:
+                    passed = True
+                    reason = f"expected {expected_id} is sole candidate"
+                elif candidate_confs[0] is not None and candidate_confs[1] is not None:
+                    if candidate_confs[0] != candidate_confs[1]:
+                        passed = True
+                        reason = (
+                            f"expected {expected_id} is top candidate "
+                            f"(conf {candidate_confs[0]} vs runner-up {candidate_confs[1]})"
+                        )
+                    else:
+                        passed = False
+                        reason = (
+                            f"expected {expected_id} is top candidate but tied with runner-up "
+                            f"(both conf {candidate_confs[0]})"
+                        )
+                else:
+                    passed = False
+                    reason = (
+                        f"expected {expected_id} is top candidate but confidence unavailable for tie-break"
+                    )
+            else:
+                pos = candidate_ids.index(expected_id) if expected_id in candidate_ids else -1
+                if pos >= 0:
+                    reason = (
+                        f"expected {expected_id} found at position {pos + 1} "
+                        f"(not top), conf={candidate_confs[pos] if candidate_confs[pos] is not None else 'n/a'}"
+                    )
+                else:
+                    reason = f"expected {expected_id} NOT among {len(candidates)} candidates"
+
             return {
                 "query": query,
                 "expected_id": expected_id,
-                "pass": expected_id in candidate_ids,
+                "pass": passed,
                 "status": status,
                 "selected_id": candidate_ids[0] if candidate_ids else None,
                 "candidate_ids": candidate_ids,
-                "reason": (
-                    f"agent needs_clarification: expected {expected_id} "
-                    f'{"found" if expected_id in candidate_ids else "NOT found"} among {len(candidates)} candidates'
-                ),
+                "candidate_confs": candidate_confs,
+                "reason": reason,
             }
         elif status == "no_results":
             return {
@@ -380,6 +456,12 @@ def main(argv=None):
             print(label)
             extra = f"  expected={expected}, got={details['selected_id'] or ','.join(details['candidate_ids'])}"
             extra += f", status={details['status']}"
+            confs = details.get("candidate_confs", [])
+            if confs:
+                id_conf_pairs = [
+                    f"{cid}({c})" for cid, c in zip(details.get("candidate_ids", []), confs)
+                ]
+                extra += f" | candidates: {', '.join(id_conf_pairs)}"
             if details["reason"]:
                 extra += f" — {details['reason']}"
             print(extra)

@@ -112,6 +112,7 @@ def search_products(
             if len(code_products) == 1:
                 product = code_products[0]
                 summary = _product_summary(product)
+                summary["confidence"] = 1.0
                 return Command(
                     update={
                         "selected_product": summary,
@@ -120,6 +121,7 @@ def search_products(
                                 content=json.dumps({
                                     "status": "auto_select",
                                     "product": summary,
+                                    "confidence": 1.0,
                                 }),
                                 tool_call_id=tool_call_id,
                             )
@@ -233,6 +235,7 @@ def search_products(
         selected = high_confidence[0]
         product = selected["product"]
         summary = _product_summary(product)
+        summary["confidence"] = selected["confidence"]
         return Command(
             update={
                 "selected_product": summary,
@@ -241,6 +244,7 @@ def search_products(
                         content=json.dumps({
                             "status": "auto_select",
                             "product": summary,
+                            "confidence": selected["confidence"],
                         }),
                         tool_call_id=tool_call_id,
                     )
@@ -254,6 +258,7 @@ def search_products(
             selected = sorted_products[0]
             product = selected["product"]
             summary = _product_summary(product)
+            summary["confidence"] = selected["confidence"]
             return Command(
                 update={
                     "selected_product": summary,
@@ -262,6 +267,7 @@ def search_products(
                             content=json.dumps({
                                 "status": "auto_select",
                                 "product": summary,
+                                "confidence": selected["confidence"],
                             }),
                             tool_call_id=tool_call_id,
                         )
@@ -369,13 +375,16 @@ def add_to_shortlist(
             "message": "Quantity must be a positive integer (or pass clear=True to clear the shortlist)",
         }
 
-    # 3. Validate product exists
+    # 3. Validate product exists in the catalog
     try:
         product = svc.get_product(product_id)
     except ProductNotFound:
         return {
             "error": "product_not_found",
-            "message": f"Product {product_id} not found in catalog",
+            "message": (
+                f"Product {product_id} not found in catalog. "
+                "Please retry add_to_shortlist with a valid product_id returned by search_products."
+            ),
         }
 
     # 3. Read current shortlist from injected state (may be None)
